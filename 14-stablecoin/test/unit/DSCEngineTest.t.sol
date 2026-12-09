@@ -160,10 +160,13 @@ contract DSCEngineTest is Test {
     }
 
     function testDepositCollateralEmitsEvent() public {
+        vm.startPrank(user);
+        // Approve FIRST: approve() emits an ERC20 Approval event, and
+        // vm.expectEmit only matches the next event, so the approval must
+        // happen before the expectation is set.
+        weth.approve(address(dsce), AMOUNT_COLLATERAL);
         vm.expectEmit(true, true, true, true, address(dsce));
         emit CollateralDeposited(user, address(weth), AMOUNT_COLLATERAL);
-        vm.startPrank(user);
-        weth.approve(address(dsce), AMOUNT_COLLATERAL);
         dsce.depositCollateral(address(weth), AMOUNT_COLLATERAL);
         vm.stopPrank();
     }
@@ -262,10 +265,14 @@ contract DSCEngineTest is Test {
     }
 
     function testLiquidation() public {
-        // Liquidator sets up a healthy position first (at $2000 ETH)
+        // Liquidator sets up a healthy position first (at $2000 ETH).
+        // They deposit 20 ETH (not 10): after the crash to $18 their
+        // collateral is worth $360, adjusted for the 50% threshold $180,
+        // so their health factor is 1.8e18 and liquidate()'s final
+        // health-factor check on msg.sender passes.
         vm.startPrank(liquidator);
-        weth.approve(address(dsce), AMOUNT_COLLATERAL);
-        dsce.depositCollateralAndMintDsc(address(weth), AMOUNT_COLLATERAL, AMOUNT_TO_MINT);
+        weth.approve(address(dsce), 20 ether);
+        dsce.depositCollateralAndMintDsc(address(weth), 20 ether, AMOUNT_TO_MINT);
         vm.stopPrank();
 
         // User sets up the same position
@@ -290,15 +297,19 @@ contract DSCEngineTest is Test {
         assertEq(totalDscMinted, 0);
         // Liquidator got 100 DSC worth of WETH + 10% bonus at $18:
         // 100e18 * 1e18 / (18e8 * 1e10) = 5555555555555555555, bonus 555555555555555555
-        // total 6111111111111111110, so liquidator WETH = 90 ether + that
-        assertEq(weth.balanceOf(liquidator), 96111111111111111110);
+        // total 6111111111111111110, so liquidator WETH = 80 ether + that
+        // (100 starting - 20 deposited + seized)
+        assertEq(weth.balanceOf(liquidator), 86111111111111111110);
         assertEq(dsc.balanceOf(liquidator), 0);
     }
 
     function testPartialLiquidation() public {
+        // Liquidator deposits 20 ETH so their health factor stays 1.8e18
+        // after the crash to $18 (with 10 ETH it would be 0.9e18 and
+        // liquidate() would revert on the liquidator's health factor).
         vm.startPrank(liquidator);
-        weth.approve(address(dsce), AMOUNT_COLLATERAL);
-        dsce.depositCollateralAndMintDsc(address(weth), AMOUNT_COLLATERAL, AMOUNT_TO_MINT);
+        weth.approve(address(dsce), 20 ether);
+        dsce.depositCollateralAndMintDsc(address(weth), 20 ether, AMOUNT_TO_MINT);
         vm.stopPrank();
 
         vm.startPrank(user);
