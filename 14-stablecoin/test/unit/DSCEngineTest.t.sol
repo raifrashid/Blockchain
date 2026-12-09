@@ -25,6 +25,11 @@ contract DSCEngineTest is Test {
     int256 public constant ETH_USD_PRICE = 2000e8;
     int256 public constant BTC_USD_PRICE = 1000e8;
 
+    // Same signature as DSCEngine.CollateralDeposited. Declared here so the
+    // event can be emitted for vm.expectEmit: events cannot be referenced
+    // through the contract type the way custom errors can.
+    event CollateralDeposited(address indexed user, address indexed token, uint256 indexed amount);
+
     function setUp() public {
         dsc = new DecentralizedStableCoin();
         weth = new ERC20Mock();
@@ -156,7 +161,7 @@ contract DSCEngineTest is Test {
 
     function testDepositCollateralEmitsEvent() public {
         vm.expectEmit(true, true, true, true, address(dsce));
-        emit DSCEngine.CollateralDeposited(user, address(weth), AMOUNT_COLLATERAL);
+        emit CollateralDeposited(user, address(weth), AMOUNT_COLLATERAL);
         vm.startPrank(user);
         weth.approve(address(dsce), AMOUNT_COLLATERAL);
         dsce.depositCollateral(address(weth), AMOUNT_COLLATERAL);
