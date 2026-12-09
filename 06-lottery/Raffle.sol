@@ -165,7 +165,7 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
     function fulfillRandomWords(uint256, /* requestId */ uint256[] calldata randomWords) internal override {
         // s_players size 10
         // randomNumber 202
-        // 202 % 10 ? what is the remainder of 202 / 10?
+        // 202 % 10 ? what's doesn't divide evenly into 202?
         // 20 * 10 = 200
         // 2
         // 202 % 10 = 2
