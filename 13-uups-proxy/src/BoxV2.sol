@@ -17,7 +17,6 @@ contract BoxV2 is Initializable, UUPSUpgradeable, OwnableUpgradeable {
 
     function initialize(uint256 _number) public initializer {
         __Ownable_init(msg.sender);
-        __UUPSUpgradeable_init();
         number = _number;
     }
 

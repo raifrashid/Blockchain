@@ -56,7 +56,6 @@ contract EngineV1 is Initializable, UUPSUpgradeable, OwnableUpgradeable {
         initializer
     {
         __Ownable_init(owner);
-        __UUPSUpgradeable_init();
         stableCoin = StableCoin(stableCoinAddress);
         collateralToken = IERC20(collateralTokenAddress);
         priceFeed = AggregatorV3Interface(priceFeedAddress);
