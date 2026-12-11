@@ -3,14 +3,14 @@ pragma solidity ^0.8.20;
 
 import {Test} from "forge-std/Test.sol";
 import {Vm} from "forge-std/Vm.sol";
-import {VRFCoordinatorV2_5Mock} from "@chainlink/contracts/src/v0.8/vrf/mocks/VRFCoordinatorV2_5Mock.sol";
+import {MockVRFCoordinator} from "./mocks/MockVRFCoordinator.sol";
 import {USDCRaffle} from "../src/USDCRaffle.sol";
 import {MockUSDC} from "./mocks/MockUSDC.sol";
 
 contract USDCRaffleTest is Test {
     USDCRaffle public raffle;
     MockUSDC public usdc;
-    VRFCoordinatorV2_5Mock public vrfCoordinator;
+    MockVRFCoordinator public vrfCoordinator;
 
     address public alice = makeAddr("alice");
     address public bob = makeAddr("bob");
@@ -26,7 +26,7 @@ contract USDCRaffleTest is Test {
 
     function setUp() public {
         // Chainlink VRF v2.5 mock + funded subscription
-        vrfCoordinator = new VRFCoordinatorV2_5Mock(0.25 ether, 1e9, 4e15);
+        vrfCoordinator = new MockVRFCoordinator();
         uint256 subscriptionId = vrfCoordinator.createSubscription();
         vrfCoordinator.fundSubscription(subscriptionId, 1000 ether);
 
