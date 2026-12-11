@@ -56,9 +56,12 @@ contract USDCRaffleTest is Test {
     }
 
     function testEnterWithUsdcApproveAndTransferFrom() public {
+        vm.startPrank(alice);
+        usdc.approve(address(raffle), ENTRANCE_FEE);
         vm.expectEmit(true, false, false, false, address(raffle));
         emit EnteredRaffle(alice);
-        _enter(alice);
+        raffle.enterRaffle();
+        vm.stopPrank();
 
         assertEq(raffle.getPlayer(0), alice);
         assertEq(raffle.getLengthOfPlayers(), 1);
